@@ -33,8 +33,9 @@ if (contents.split('\n').some(name => /(?:^|\/)src\//.test(name) || /\.(?:ts|tsx
 }
 run('npm', ['init', '-y'], consumer)
 const pinnedCohort = [
-  '@deepseek-ai/cordis', '@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-llm',
+  '@deepseek-ai/cordis', '@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-llm', '@deepseek-ai/dsh-llm-pi-ai',
   '@deepseek-ai/dsh-settings', '@deepseek-ai/schemastery',
+  'react', 'react-dom', '@types/react', '@types/react-dom',
 ].map(name => {
   const version = pkg.devDependencies[name]
   if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
@@ -44,7 +45,7 @@ const pinnedCohort = [
 })
 run('npm', [
   'install', '--no-audit', '--no-fund', '--legacy-peer-deps=false', tarball, ...pinnedCohort,
-  'typescript@5.9.3', 'react@18.2.0', 'react-dom@18.2.0', '@types/react@18.3.1', '@types/react-dom@18.3.1',
+  'typescript@5.9.3',
 ], consumer)
 run('node', ['-e', `
   import('dsh-custom-headers').then((m) => {
