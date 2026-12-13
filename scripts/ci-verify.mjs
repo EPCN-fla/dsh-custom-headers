@@ -25,8 +25,8 @@ if (mode === 'summary') {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text)
   else process.stdout.write(text)
 } else if (mode === 'verify' && major === '24') {
-  const [actualMajor, actualMinor] = process.versions.node.split('.').map(Number)
-  if (actualMajor !== 24 || actualMinor < 9) throw new Error(`Expected Node >=24.9.0, got ${process.version}`)
+  const [actualMajor, actualMinor, actualPatch] = process.versions.node.split('.').map(Number)
+  if (actualMajor !== 24 || actualMinor < 22 || (actualMinor === 22 && actualPatch < 3)) throw new Error(`Expected Node ^24.22.3, got ${process.version}`)
   mkdirSync(directory, { recursive: true })
   const report = { node: process.version, dsh: version, steps: [] }
   const save = () => writeFileSync(`${directory}/node-${major}.json`, `${JSON.stringify(report, null, 2)}\n`)
