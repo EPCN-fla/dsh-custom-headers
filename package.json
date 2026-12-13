@@ -63,33 +63,35 @@
     "pack:check": "npm run build && node scripts/package-artifact.mjs"
   },
   "engines": {
-    "node": ">=24.9.0"
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "0.3.0-rc.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
-    "@deepseek-ai/dsh-api-remotes": ">=0.2.2-rc.2 <0.2.2",
-    "@deepseek-ai/dsh-llm": ">=0.2.2-rc.2 <0.2.2",
-    "@deepseek-ai/dsh-settings": ">=0.2.2-rc.2 <0.2.2",
-    "@deepseek-ai/schemastery": "^3.19.0",
-    "react": "^18.2.0 || ^19.0.0",
-    "react-dom": "^18.2.0 || ^19.0.0"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-llm-pi-ai": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-settings": "0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "~3.20.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.1.0",
-    "@earendil-works/pi-ai": "^1.1.0",
-    "@deepseek-ai/dsh-api-remotes": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-slots": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-llm-pi-ai": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-settings": "0.2.2-rc.5",
-    "@deepseek-ai/schemastery": "3.19.0",
+    "@deepseek-ai/cordis": "4.2.0",
+    "@earendil-works/pi-ai": "1.10.0",
+    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-llm-pi-ai": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-settings": "0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "3.20.0",
     "@types/node": "^24.9.0",
-    "@types/react": "^18.3.1",
-    "@types/react-dom": "^18.3.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "esbuild": "^0.28.0",
     "jsdom": "^27.0.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0",
     "semver": "7.7.2",
@@ -101,21 +103,9 @@
     "protobufjs": false
   },
   "dshCompatibility": {
-    "0.2.2-rc.2": {
-      "cordis": "4.1.0",
-      "schemastery": "3.19.0"
-    },
-    "0.2.2-rc.3": {
-      "cordis": "4.1.0",
-      "schemastery": "3.19.0"
-    },
-    "0.2.2-rc.4": {
-      "cordis": "4.1.0",
-      "schemastery": "3.19.0"
-    },
-    "0.2.2-rc.5": {
-      "cordis": "4.1.0",
-      "schemastery": "3.19.0"
+    "0.3.0-rc.1": {
+      "cordis": "4.2.0",
+      "schemastery": "3.20.0"
     }
   }
 }
