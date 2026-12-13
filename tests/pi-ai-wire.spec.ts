@@ -1,12 +1,6 @@
-/**
- * Real-wire proof of the seam the host half stamps: pi-ai sends
- * `model.headers` on the request, profile-level options headers override
- * them per name, and credential auth stays intact. Exercises the genuine
- * `@earendil-works/pi-ai` openai-completions stream against a stubbed
- * global fetch — the exact call dsh-llm-pi-ai's adapter makes after this
- * plugin stamps the resolved model descriptor.
- */
-
+/** Exercise the plugin waterfall and real pi-ai stream with only fetch stubbed. */
+import { Context } from '@deepseek-ai/cordis'
+import { apply } from '../src/index.js'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { streamSimple } from '@earendil-works/pi-ai/api/openai-completions'
 
@@ -27,7 +21,7 @@ interface Captured {
   body: unknown
 }
 
-describe('pi-ai wire contract for model.headers', () => {
+describe('pi-ai request header wire contract', () => {
   const originalFetch = globalThis.fetch
   let captured: Captured | undefined
 
@@ -50,9 +44,7 @@ describe('pi-ai wire contract for model.headers', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('sends stamped model headers; profile headers win collisions; auth survives', async () => {
-    // The descriptor shape dsh-llm-pi-ai's catalog resolution returns; this
-    // plugin stamps exactly the `headers` own-property of such an object.
+  it('sends waterfall headers; profile headers win collisions; auth survives', async () => {
     const model = {
       id: 'm1',
       name: 'm1',
@@ -63,26 +55,38 @@ describe('pi-ai wire contract for model.headers', () => {
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       contextWindow: 8192,
       maxTokens: 4096,
-      // What the host half stamps (custom profile "gw": X-Tenant + X-Billable).
-      headers: { 'X-Tenant': 'custom', 'X-Billable': 'yes' },
     } as unknown as Parameters<typeof streamSimple>[0]
     const context = {
       messages: [{ role: 'user', content: 'hi', timestamp: Date.now() }],
     } as unknown as Parameters<typeof streamSimple>[1]
 
-    const stream = streamSimple(model, context, {
-      apiKey: 'test-key',
-      // The profile-level headers dsh-llm-pi-ai passes alongside.
-      headers: { 'X-Tenant': 'profile-wins' },
-    } as Parameters<typeof streamSimple>[2])
-    for await (const _event of stream) { /* drain */ }
+    const ctx = new Context()
+    try {
+      ctx.provide('settings', {
+        configure: () => () => {},
+        describe: () => [{ ns: 'llm-pi-ai', value: { providers: {
+          acme: { models: [{ id: 'm1', headersProfile: 'gw' }] },
+        } } }],
+      } as never)
+      apply(ctx, { profiles: [{ id: 'gw', headers: [
+        { name: 'X-Tenant', value: 'custom' }, { name: 'X-Billable', value: 'yes' },
+      ] }] })
+      const initial = new Headers({ 'X-Tenant': 'profile-wins' })
+      const headers = ctx.waterfall('llm-pi-ai/request-headers', {
+        provider: model.provider, model: model.id, baseURL: model.baseUrl,
+      }, initial, () => initial)
+      const stream = streamSimple(model, context, {
+        apiKey: 'test-key', headers: Object.fromEntries(headers),
+      })
+      for await (const _event of stream) { /* drain */ }
+    } finally { await ctx.fiber.dispose() }
 
     expect(captured).toBeDefined()
     expect(captured?.url).toBe('https://gw.example/v1/chat/completions')
     // The custom model headers reached the wire.
     expect(captured?.headers.get('x-billable')).toBe('yes')
     // Name collision: the provider profile's own headers (deployment-owned)
-    // win over the per-model custom pick, matching pi-ai's merge order.
+    // win over the per-model custom pick, as enforced by the waterfall listener.
     expect(captured?.headers.get('x-tenant')).toBe('profile-wins')
     // Credential auth is applied by the SDK on top and stays intact.
     expect(captured?.headers.get('authorization')).toBe('Bearer test-key')
