@@ -1,5 +1,5 @@
 /**
- * Wire-surface types the browser half consumes on DSH 0.3.0-rc.1: the
+ * Wire-surface types the browser half consumes on DSH 0.3.0-rc.1 and rc.2: the
  * settings Remote faces and the slots/locale seams. The browser talks to the
  * generated Typert `ctx.remote.settings` stub — `describe()` takes no
  * argument, `mutate` takes positional `(ns, ops, expectedRevision)`, and
