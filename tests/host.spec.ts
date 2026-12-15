@@ -1,4 +1,4 @@
-/** Real Cordis dispatch against the DSH 0.3.0-rc.1 pi-ai and settings contracts. */
+/** Real Cordis dispatch against the DSH 0.3.0-rc.1 and rc.2 pi-ai and settings contracts. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { attributionHeaders } from '@deepseek-ai/dsh-llm'
