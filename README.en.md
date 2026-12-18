@@ -36,6 +36,7 @@ The correspondence matrix between plugin versions and DSH versions is as follows
 
 | Plugin version | Minimum compatible DSH version | Highest compatible DSH version |
 | --- | --- | --- |
+| 0.6.2 | 0.3.0-rc.1 | 0.3.0-rc.4 |
 | 0.6.1 | 0.3.0-rc.1 | 0.3.0-rc.2 |
 | 0.6.0 | 0.3.0-rc.1 | 0.3.0-rc.1 |
 | 0.5.2 | 0.2.2-rc.2 | 0.2.2-rc.5 |
@@ -157,7 +158,7 @@ A deployment may also seed composition-base profiles through the plugin's cordis
 
 - Only calls served by the **pi-ai adapter** (`llm-pi-ai` provider routes, including hand-declared custom providers) are affected; other adapter families (e.g. `deepseek-official`) do not pass through this dispatch path and picks are not applied to them.
 - Headers apply to the model's **actual LLM requests**. Configuration-time discovery ("fetch model list from the endpoint") keeps using the provider profile's own headers and does not attach per-model picks.
-- The dropdown is injected into the official Models page's per-row **Model options** disclosure through DOM anchors because the official slot contract offers no per-model-row extension point. The injector is defensive against the DSH `0.3.0-rc.1` and `0.3.0-rc.2` page structures (the disclosure label is resolved through the host's dictionary, and controls inside the disclosure may vary with host capabilities): if the official structure changes, the plugin simply stops injecting and leaves the page untouched.
+- The dropdown is injected into the official Models page's per-row **Model options** disclosure through DOM anchors because the official slot contract offers no per-model-row extension point. The injector is defensive against the DSH `0.3.0-rc.1` through `0.3.0-rc.4` page structures (the disclosure label is resolved through the host's dictionary, and controls inside the disclosure may vary with host capabilities): if the official structure changes, the plugin simply stops injecting and leaves the page untouched.
 - The picker writes only explicit `models` rows in `llm-pi-ai`. Rows inherited entirely from an installed catalog without a writable explicit model entry remain disabled; the plugin does not guess a `modelOverrides` write target.
 - Repeated header names within one profile resolve last-wins, case-insensitively (Fetch `Headers` semantics).
 
@@ -177,7 +178,7 @@ All tests live in `tests/`:
 | File | Coverage |
 |---|---|
 | `tests/headers.spec.ts` | Validation, normalization, resolution, and model-row pick reading (pure logic) |
-| `tests/host.spec.ts` | DSH 0.3.0-rc.1 and rc.2 settings seam (volatile config), `llm-pi-ai/request-headers` waterfall, request isolation, precedence and teardown |
+| `tests/host.spec.ts` | DSH 0.3.0-rc.1 through rc.4 settings seam (volatile config), `llm-pi-ai/request-headers` waterfall, request isolation, precedence and teardown |
 | `tests/pi-ai-wire.spec.ts` | Real pi-ai openai-completions wire: waterfall headers reach the request, collision precedence, auth intact |
 | `tests/ops.spec.ts` | Client settings seams (pick conflict retry, whole-draft CAS, refusal pass-through, blank-row cleanup) |
 | `tests/injector.spec.ts` | Model-row discovery, idempotent/self-healing injection, async generations, draft identity, language anchors |
