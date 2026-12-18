@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Client apply() slot registration on DSH 0.3.0-rc.1 and rc.2: the configuration
+ * Client apply() slot registration on DSH 0.3.0-rc.1 through rc.4: the configuration
  * card must land in `plugins.bundle.config`, gated by the slot's declaration.
  */
 

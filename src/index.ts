@@ -5,7 +5,7 @@
  *   1. Own the `custom-headers` configuration: named profiles of header
  *      name/value rows, validated on every write (ids unique
  *      case-insensitively, names representable as Fetch headers). On DSH
- *      0.3.0-rc.1 and rc.2 this is the plugin entry's volatile `profiles` Config
+ *      0.3.0-rc.1 through rc.4 this is the plugin entry's volatile `profiles` Config
  *      field, persisted in the profile's cordis patch and edited live.
  *   2. Fill missing request headers through pi-ai's synchronous waterfall.
  *      Provider headers take precedence; Harness stamps attribution last.
