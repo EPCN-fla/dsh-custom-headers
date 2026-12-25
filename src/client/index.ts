@@ -1,5 +1,5 @@
 /**
- * Browser half of dsh-custom-headers on DSH 0.3.0-rc.1 through rc.4.
+ * Browser half of dsh-custom-headers on DSH 0.3.0-rc.1 through rc.5.
  *
  * Contributions, all of which dispose with the plugin fiber:
  *   1. The "自定义请求头" / "Custom headers" configuration card in the
