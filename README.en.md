@@ -27,7 +27,7 @@ Putting these headers in the provider profile sprays them over every model on th
 
 - **Named header profiles**: each profile has an ID plus any number of `header-name` / `value` pairs. IDs must be unique case-insensitively (`Gateway` and `gateway` name the same profile).
 - **Persistent configuration**: profiles live under the `custom-headers` name (in the profile's cordis patch under this plugin row's `config`) and survive restarts. Every write is validated on the Host; invalid data (duplicate IDs, header names/values Fetch cannot represent) is refused and reported verbatim.
-- **Per-model selection**: in **Settings → Models → a provider card → model catalog**, every model row shows a header-profile dropdown (`Default` plus every profile ID). The pick is stored as the `headersProfile` field on the model's `llm-pi-ai` settings row and persists with the document.
+- **Per-model selection**: in **Settings → Models → the target provider (click Edit to open its card) → Models → a model row's Model options disclosure**, each expanded model row shows a **Request headers** dropdown (`Default` plus every profile ID) inside that disclosure. The pick is stored as the `headersProfile` field on the model's `llm-pi-ai` settings row and persists with the document.
 - **Applied at call time**: when the model is called, the plugin resolves the profile and stamps the headers onto the request just before the pi-ai adapter dispatches it. Switching back to `Default` — or deleting the profile — restores the original behavior on the very next call.
 
 ## Installation
@@ -36,6 +36,7 @@ The correspondence matrix between plugin versions and DSH versions is as follows
 
 | Plugin version | Minimum compatible DSH version | Highest compatible DSH version |
 | --- | --- | --- |
+| 0.6.3 | 0.3.0-rc.1 | 0.3.0-rc.5 |
 | 0.6.2 | 0.3.0-rc.1 | 0.3.0-rc.4 |
 | 0.6.1 | 0.3.0-rc.1 | 0.3.0-rc.2 |
 | 0.6.0 | 0.3.0-rc.1 | 0.3.0-rc.1 |
@@ -158,7 +159,7 @@ A deployment may also seed composition-base profiles through the plugin's cordis
 
 - Only calls served by the **pi-ai adapter** (`llm-pi-ai` provider routes, including hand-declared custom providers) are affected; other adapter families (e.g. `deepseek-official`) do not pass through this dispatch path and picks are not applied to them.
 - Headers apply to the model's **actual LLM requests**. Configuration-time discovery ("fetch model list from the endpoint") keeps using the provider profile's own headers and does not attach per-model picks.
-- The dropdown is injected into the official Models page's per-row **Model options** disclosure through DOM anchors because the official slot contract offers no per-model-row extension point. The injector is defensive against the DSH `0.3.0-rc.1` through `0.3.0-rc.4` page structures (the disclosure label is resolved through the host's dictionary, and controls inside the disclosure may vary with host capabilities): if the official structure changes, the plugin simply stops injecting and leaves the page untouched.
+- The dropdown is injected into the official Models page's per-row **Model options** disclosure through DOM anchors because the official slot contract offers no per-model-row extension point. The injector is defensive against the DSH `0.3.0-rc.1` through `0.3.0-rc.5` page structures (the disclosure label is resolved through the host's dictionary, and controls inside the disclosure may vary with host capabilities): if the official structure changes, the plugin simply stops injecting and leaves the page untouched.
 - The picker writes only explicit `models` rows in `llm-pi-ai`. Rows inherited entirely from an installed catalog without a writable explicit model entry remain disabled; the plugin does not guess a `modelOverrides` write target.
 - Repeated header names within one profile resolve last-wins, case-insensitively (Fetch `Headers` semantics).
 
@@ -178,7 +179,7 @@ All tests live in `tests/`:
 | File | Coverage |
 |---|---|
 | `tests/headers.spec.ts` | Validation, normalization, resolution, and model-row pick reading (pure logic) |
-| `tests/host.spec.ts` | DSH 0.3.0-rc.1 through rc.4 settings seam (volatile config), `llm-pi-ai/request-headers` waterfall, request isolation, precedence and teardown |
+| `tests/host.spec.ts` | DSH 0.3.0-rc.1 through rc.5 settings seam (volatile config), `llm-pi-ai/request-headers` waterfall, request isolation, precedence and teardown |
 | `tests/pi-ai-wire.spec.ts` | Real pi-ai openai-completions wire: waterfall headers reach the request, collision precedence, auth intact |
 | `tests/ops.spec.ts` | Client settings seams (pick conflict retry, whole-draft CAS, refusal pass-through, blank-row cleanup) |
 | `tests/injector.spec.ts` | Model-row discovery, idempotent/self-healing injection, async generations, draft identity, language anchors |

@@ -27,9 +27,9 @@ const run = (root, name, args, env = {}) => spawnSync(process.execPath, [script(
 test('compatibility matrix selects only DSH, Cordis and Schemastery development dependencies', () => fixture(root => {
   const matrix = run(root, 'ci-compatibility.mjs', ['matrix'])
   assert.equal(matrix.status, 0, matrix.stderr)
-  assert.deepEqual(Object.keys(manifest.dshCompatibility), ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4'])
+  assert.deepEqual(Object.keys(manifest.dshCompatibility), ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'])
   assert.deepEqual(manifest.engines, { node: '^24.22.3 || >=26.13.1', dsh: '>=0.3.0-rc.1 <0.3.0' })
-  assert.deepEqual(JSON.parse(matrix.stdout), { 'dsh-version': ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4'] })
+  assert.deepEqual(JSON.parse(matrix.stdout), { 'dsh-version': ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'] })
   for (const name of ['@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-llm', '@deepseek-ai/dsh-llm-pi-ai', '@deepseek-ai/dsh-settings']) {
     assert.equal(manifest.peerDependencies[name], '>=0.3.0-rc.1 <0.3.0')
   }
