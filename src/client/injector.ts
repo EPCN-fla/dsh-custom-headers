@@ -138,9 +138,18 @@ function inputValueByLabel(scope: HTMLElement, labels: readonly string[]): strin
   return ''
 }
 
-/** The nearest editor card element of a trigger. */
+/**
+ * The outer card element of a trigger. On official Models pages the provider
+ * row (`li.rowCard`) owns `.rowHead` with `.rowName` and `.editorRoute`, and
+ * nests `div.editor` inside it with `hideTitle` set; `closest('[class*="editor"]')`
+ * would stop at that inner `div.editor` and never see the route identity. Pick
+ * the enclosing `rowCard` / `addCard` first, and fall back to an `editor` root
+ * only when neither wrapper is present.
+ */
 function cardOf(trigger: HTMLButtonElement): HTMLElement | undefined {
-  return trigger.closest<HTMLElement>('[class*="editor"], [class*="rowCard"], [class*="addCard"]') ?? undefined
+  return trigger.closest<HTMLElement>('[class*="rowCard"], [class*="addCard"]')
+    ?? trigger.closest<HTMLElement>('[class*="editor"]')
+    ?? undefined
 }
 
 /** Whether a picker is already mounted in a container (idempotency guard). */
@@ -178,27 +187,34 @@ function hasLabeledInput(card: HTMLElement, labels: readonly string[]): boolean 
 
 /**
  * The route token of a card, resolved against the joined providers. The
- * official edit card prints the route key as the `.editorRoute` tag next to
- * the display-name title; the create card's "Provider ID" input carries the
- * route id being chosen — a route not in the settings document yet. Match
- * the key first (exact, unambiguous), then the create card's typed id, then
- * the display name, and finally the title itself as a route key (a provider
- * that never set a display name renders the route id as its title and hides
- * the `.editorRoute` tag). A create card never reaches the name/title arms —
- * its Provider ID input already returned.
+ * official edit card prints the route key as the `.editorRoute` tag in its
+ * `rowCard` header (or inside an un-hoisted editor card); the create card's
+ * "Provider ID" input carries the route id being chosen — a route not in the
+ * settings document yet. Match the key first (exact, unambiguous), then the
+ * create card's typed id, then the display name, and finally the title itself
+ * as a route key (a provider that never set a display name renders the route
+ * id as its title and hides the `.editorRoute` tag). A create card never
+ * reaches the name/title arms — its Provider ID input already returned.
  */
 export function routeOfCard(
   card: HTMLElement,
   providers: Record<string, Record<string, unknown>>,
   labels: HostLabels,
 ): { route: string; staged: boolean } | undefined {
-  const key = card.querySelector<HTMLElement>('[class*="editorRoute"]')?.textContent?.trim()
+  // When called with an inner editor div, the hoisted header lives on the
+  // enclosing rowCard; when `card` is already that rowCard, closest() returns
+  // `card` itself. Scoping lookup to that outermost rowCard avoids reaching
+  // into a different nested card.
+  const headerScope = card.closest<HTMLElement>('[class*="rowCard"]') ?? card
+  const key = (card.querySelector<HTMLElement>('[class*="editorRoute"]')
+    ?? headerScope.querySelector<HTMLElement>('[class*="editorRoute"]'))?.textContent?.trim()
   if (key !== undefined && key.length > 0 && hasOwn(providers, key)) return { route: key, staged: false }
   if (hasLabeledInput(card, labels.routeId)) {
     const typed = inputValueByLabel(card, labels.routeId)
     return typed.length > 0 && !hasOwn(providers, typed) ? { route: typed, staged: true } : undefined
   }
-  const title = card.querySelector<HTMLElement>('[class*="editorTitle"], [class*="rowName"]')?.textContent?.trim()
+  const title = (card.querySelector<HTMLElement>('[class*="editorTitle"], [class*="rowName"]')
+    ?? headerScope.querySelector<HTMLElement>('[class*="editorTitle"], [class*="rowName"]'))?.textContent?.trim()
   if (title === undefined || title.length === 0) return undefined
   if (hasOwn(providers, title)) return { route: title, staged: false }
   const byName = Object.entries(providers).find(([, profile]) => profile['displayName'] === title)

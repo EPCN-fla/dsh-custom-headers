@@ -19,17 +19,22 @@ const LABELS: HostLabels = {
 const t = (key: string): string => key
 
 /**
- * One edit card with model rows, mimicking the official Models page DOM.
- * Rows are rendered EXPANDED by default (the official page mounts the
- * `.modelAdvanced` disclosure only while expanded); pass a `{id, collapsed}`
- * entry to render a folded row with no disclosure container. Options can add
- * the reasoning-level controls DSH 0.3.0-rc.1 through rc.5 render in the same disclosure.
+ * One edit card with model rows, mirroring the official Models page DOM:
+ * `li.rowCard` renders `.rowHead` (`.rowName` plus `.editorRoute` when the
+ * route key differs from the display name) around an inner `div.editor` whose
+ * own title is hidden (`hideTitle: true`). Rows are rendered EXPANDED by
+ * default (the official page mounts `.modelAdvanced` only while expanded);
+ * pass `{id, collapsed}` to render a folded row with no disclosure container.
+ * Options can add the reasoning-level controls DSH 0.3.0-rc.1 through rc.5
+ * render in the same disclosure, `inlineHeader` to model a legacy card whose
+ * title tags sit inside `div.editor`, and `omitRouteTag` for a route whose
+ * provider id equals its display name.
  */
 function editCardHtml(
   route: string,
   displayName: string,
   modelIds: Array<string | { id: string; collapsed: true }>,
-  options?: { disclosureLabel?: string; reasoning?: boolean },
+  options?: { disclosureLabel?: string; reasoning?: boolean; inlineHeader?: boolean; omitRouteTag?: boolean },
 ): string {
   const disclosureLabel = options?.disclosureLabel ?? 'Model options'
   const rows = modelIds.map((entry, index) => {
@@ -52,15 +57,30 @@ function editCardHtml(
       ${collapsed ? '' : advanced}
     </div>`
   }).join('')
-  return `
-    <div class="xeditor">
-      <span class="xeditorTitle">${displayName}</span>
-      <span class="xeditorRoute">${route}</span>
-      ${rows}
+  const routeTag = options?.omitRouteTag === true ? '' : `<span class="xeditorRoute">${route}</span>`
+  if (options?.inlineHeader === true) {
+    return `
+    <div class="xrowCard xrowCardOpen">
+      <div class="xeditor">
+        <span class="xeditorTitle">${displayName}</span>
+        ${routeTag}
+        ${rows}
+      </div>
     </div>`
+  }
+  return `
+    <li class="xrowCard xrowCardOpen">
+      <div class="xrowHead">
+        <span class="xrowName">${displayName}</span>
+        ${routeTag}
+      </div>
+      <div class="xeditor">
+        <section class="xfold">${rows}</section>
+      </div>
+    </li>`
 }
 
-/** A create card (Provider ID typed, nothing saved yet), rows expanded. */
+/** A custom-route create card mirroring ModelsSection's `.addCard` > `.addPanel` > `div.editor` nesting. */
 function createCardHtml(routeId: string, modelIds: string[]): string {
   const rows = modelIds.map((id, index) => `
     <div class="xmodelEntry">
@@ -72,8 +92,12 @@ function createCardHtml(routeId: string, modelIds: string[]): string {
     </div>`).join('')
   return `
     <div class="xaddCard">
-      <input aria-label="Provider ID" value="${routeId}" />
-      ${rows}
+      <div class="xaddPanel">
+        <div class="xeditor">
+          <div class="xfield"><input aria-label="Provider ID" value="${routeId}" /></div>
+          <section class="xfold">${rows}</section>
+        </div>
+      </div>
     </div>`
 }
 
@@ -417,11 +441,65 @@ describe('reconcile', () => {
     expect(mounted.size).toBe(1)
     expect([...mounted.values()][0]?.props.modelId).toBe('m1')
   })
+
+  it('mounts inside an official edit card whose header is hoisted to li.rowCard outside div.editor (issue #17)', async () => {
+    document.body.innerHTML = editCardHtml('zhipu-custom', '智谱 GLM', ['glm-5.4'], { disclosureLabel: '模型选项', reasoning: true })
+    const providers = {
+      'zhipu-custom': { displayName: '智谱 GLM', models: [{ id: 'glm-5.4', [HEADERS_PROFILE_FIELD]: 'glm-profile' }] },
+    }
+    const { deps, mounted } = makeDeps(makeJoin({
+      providers,
+      profiles: [{ id: 'glm-profile', headers: [{ name: 'X-Custom-Test', value: 'hello' }] }],
+    }))
+    deps.labels = () => ({ capacity: ['模型选项', 'Model options'], modelId: ['模型 ID', 'Model ID'], routeId: ['Provider ID'] })
+    reconcile(document.body, deps, createScanState(), 'dsh-custom-headers')
+    await flush()
+
+    expect(mounted.size).toBe(1)
+    const record = [...mounted.values()][0]
+    expect(record?.props).toMatchObject({ route: 'zhipu-custom', modelId: 'glm-5.4', value: 'glm-profile', staged: false })
+    const disclosure = document.querySelector<HTMLElement>('.xmodelAdvanced')!
+    expect(record?.props && disclosure.contains(disclosure.querySelector('[data-plugin="dsh-custom-headers"]')!)).toBe(true)
+    expect(disclosure.closest('.xeditor')?.querySelector('.xeditorRoute')).toBeNull()
+  })
+
+  it('mounts on a saved edit card with reasoning rows and resolves an unsaved second model as staged', async () => {
+    document.body.innerHTML = editCardHtml('zhipu-custom', '智谱 GLM', ['glm-5.4', 'glm-5.4-air'], { disclosureLabel: '模型选项', reasoning: true })
+    const providers = { 'zhipu-custom': { displayName: '智谱 GLM', models: [{ id: 'glm-5.4' }] } }
+    const { deps, mounted } = makeDeps(makeJoin({ providers, profiles: PROFILES }))
+    deps.labels = () => ({ capacity: ['模型选项', 'Model options'], modelId: ['模型 ID', 'Model ID'], routeId: ['Provider ID'] })
+    reconcile(document.body, deps, createScanState(), 'dsh-custom-headers')
+    await flush()
+
+    expect(mounted.size).toBe(2)
+    const byModel = new Map([...mounted.values()].map(record => [record.props.modelId, record.props]))
+    expect(byModel.get('glm-5.4')).toMatchObject({ route: 'zhipu-custom', staged: false })
+    expect(byModel.get('glm-5.4-air')).toMatchObject({ route: 'zhipu-custom', staged: true })
+  })
+
+  it('resolves a route key that equals its display name when the official card omits editorRoute', async () => {
+    document.body.innerHTML = editCardHtml('acme', 'acme', ['m1'], { omitRouteTag: true })
+    const providers = { acme: { displayName: 'acme', models: [{ id: 'm1' }] } }
+    const { deps, mounted } = makeDeps(makeJoin({ providers, profiles: PROFILES }))
+    reconcile(document.body, deps, createScanState(), 'dsh-custom-headers')
+    await flush()
+    expect(mounted.size).toBe(1)
+    expect([...mounted.values()][0]?.props.route).toBe('acme')
+  })
 })
 
 describe('routeOfCard', () => {
-  it('prefers the exact editorRoute tag', () => {
+  it('resolves the route of an official rowCard from either the rowCard or its inner editor element', () => {
     document.body.innerHTML = editCardHtml('acme', 'Acme', [])
+    const rowCard = document.querySelector<HTMLElement>('.xrowCard')!
+    const innerEditor = document.querySelector<HTMLElement>('.xeditor')!
+    expect(rowCard).not.toBe(innerEditor)
+    expect(routeOfCard(rowCard, PROVIDERS, LABELS)).toEqual({ route: 'acme', staged: false })
+    expect(routeOfCard(innerEditor, PROVIDERS, LABELS)).toEqual({ route: 'acme', staged: false })
+  })
+
+  it('supports legacy cards that render the title and route tag inside div.editor', () => {
+    document.body.innerHTML = editCardHtml('acme', 'Acme', [], { inlineHeader: true })
     const card = document.querySelector<HTMLElement>('.xeditor')!
     expect(routeOfCard(card, PROVIDERS, LABELS)).toEqual({ route: 'acme', staged: false })
   })
