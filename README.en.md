@@ -27,7 +27,7 @@ Putting these headers in the provider profile sprays them over every model on th
 
 - **Named header profiles**: each profile has an ID plus any number of `header-name` / `value` pairs. IDs must be unique case-insensitively (`Gateway` and `gateway` name the same profile).
 - **Persistent configuration**: profiles live under the `custom-headers` name (in the profile's cordis patch under this plugin row's `config`) and survive restarts. Every write is validated on the Host; invalid data (duplicate IDs, header names/values Fetch cannot represent) is refused and reported verbatim.
-- **Per-model selection**: in **Settings → Models → a provider card → model catalog**, every model row shows a header-profile dropdown (`Default` plus every profile ID). The pick is stored as the `headersProfile` field on the model's `llm-pi-ai` settings row and persists with the document.
+- **Per-model selection**: in **Settings → Models → the target provider (click Edit to open its card) → Models → a model row's Model options disclosure**, each expanded model row shows a **Request headers** dropdown (`Default` plus every profile ID) inside that disclosure. The pick is stored as the `headersProfile` field on the model's `llm-pi-ai` settings row and persists with the document.
 - **Applied at call time**: when the model is called, the plugin resolves the profile and stamps the headers onto the request just before the pi-ai adapter dispatches it. Switching back to `Default` — or deleting the profile — restores the original behavior on the very next call.
 
 ## Installation
