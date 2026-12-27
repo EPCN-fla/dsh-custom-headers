@@ -1,7 +1,12 @@
 /** Exact DSH 0.4.0-rc.1 compatibility contract and lockfile cohort purity. */
 import { readFileSync } from 'node:fs'
-import semver from 'semver'
+import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
+
+const require = createRequire(import.meta.url)
+const semver = require('semver') as {
+  satisfies(version: string, range: string, options?: { includePrerelease?: boolean }): boolean
+}
 
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
   version: string
