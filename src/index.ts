@@ -113,10 +113,15 @@ export function apply(ctx: Context, config: Config = {}): void {
   ctx.on('internal/config', (changedFiber, next) => {
     const candidate = next()
     if (changedFiber === fiber) {
-      assertValidProfiles(profilesFromUnknown(isRecord(candidate) ? candidate['profiles'] : undefined))
+      // `next()` runs Loader interpolation and Schemastery validation. A
+      // validated volatile field arrives as a live cell rather than an array;
+      // read `.get()` so YAML `!!js` profiles are judged by their resolved value.
+      const field = isRecord(candidate) ? candidate['profiles'] : undefined
+      const profiles = volatileRead(field)
+      assertValidProfiles(profilesFromUnknown(profiles))
     }
     return candidate
-  })
+  }, { prepend: true })
 
   ctx.on('llm-pi-ai/request-headers', ({ provider, model }, headers, next) => {
     // Read resolved settings, not just the raw user patch: inherited picks matter too.
