@@ -1,5 +1,5 @@
 /**
- * Browser half of dsh-custom-headers on DSH 0.3.0-rc.1 through rc.5.
+ * Browser half of dsh-custom-headers on DSH 0.4.0-rc.1.
  *
  * Contributions, all of which dispose with the plugin fiber:
  *   1. The "自定义请求头" / "Custom headers" configuration card in the
@@ -30,7 +30,7 @@ import { STYLES } from './styles.js'
 export const name = PLUGIN_ID
 
 /** Cordis fiber dependencies of the browser half. */
-export const inject = ['slots', 'locale', 'remote', 'remote.settings']
+export const inject = ['slots', 'locale', 'remote', 'remote:settings']
 
 /** Dictionary namespace owning the Models page's copy (ui-settings-models). */
 const HOST_MODELS_NS = 'settings.models'
