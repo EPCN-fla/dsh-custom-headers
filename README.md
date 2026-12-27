@@ -53,8 +53,6 @@ DSH 的提供方资料（provider profile）本身支持 `headers`，但它作�
 | 0.2.0 | 0.1.5-rc.2 | 0.1.7-rc.1 |
 | 0.1.0 | 0.1.5-rc.2 | 0.1.5-rc.3 |
 
-**0.7.0 仅支持 DSH `0.4.0-rc.1`，要求 Node.js `^24.22.3 || >=26.13.1`。使用 DSH `0.3.0-rc.1` 至 `0.3.0-rc.5` 的用户请保留插件 `0.6.3`。**
-
 三种方式都通过 DSH CLI 把插件加入指定的 Profile（这里以 `web` 为例，按需替换）。本包自带 `cordis.patch.yml`，组合器会自动挂载 host 半端，并由宿主的客户端模块表（client-modules）在 `/plugins/` 路由下向 Web 客户端提供 `lib/client.js`（启动清单与 HMR 图引用 `/plugins/??dsh-custom-headers/client.js&rev=...` 组合资源）——安装后无需额外的组合配置。
 
 ### 从 npm 安装

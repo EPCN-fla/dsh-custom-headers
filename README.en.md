@@ -53,8 +53,6 @@ The correspondence matrix between plugin versions and DSH versions is as follows
 | 0.2.0 | 0.1.5-rc.2 | 0.1.7-rc.1 |
 | 0.1.0 | 0.1.5-rc.2 | 0.1.5-rc.3 |
 
-**0.7.0 only supports DSH `0.4.0-rc.1` and requires Node.js `^24.22.3 || >=26.13.1`. Keep plugin `0.6.3` if you use DSH `0.3.0-rc.1` through `0.3.0-rc.5`.**
-
 All three options use the DSH CLI to add the plugin to a given profile (`web` in the examples; substitute as needed). The bundled `cordis.patch.yml` is picked up by the composer, which mounts the host half and lets the Host's client-modules table serve `lib/client.js` to the Web client under `/plugins/` (the boot manifest and HMR graph reference the combo resource `/plugins/??dsh-custom-headers/client.js&rev=...`) — no extra configuration wiring needed after install.
 
 ### From npm
