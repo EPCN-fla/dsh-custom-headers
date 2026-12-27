@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 /**
- * Client apply() slot registration on DSH 0.3.0-rc.1 through rc.5: the configuration
+ * Client apply() slot registration on DSH 0.4.0-rc.1: the configuration
  * card must land in `plugins.bundle.config`, gated by the slot's declaration.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
-import { apply } from '../src/client/index.js'
+import { apply, inject } from '../src/client/index.js'
 import { HeadersCard } from '../src/client/HeadersCard.js'
 import { CUSTOM_HEADERS_NS, PI_AI_NS, PLUGIN_ID } from '../src/constants.js'
 import type { ClientContext } from '../src/client/types.js'
@@ -97,6 +97,10 @@ afterEach(async () => {
 })
 
 describe('configuration card registration', () => {
+  it('injects the settings Remote through the colon-separated associated service key', () => {
+    expect(inject).toEqual(['slots', 'locale', 'remote', 'remote:settings'])
+  })
+
   it('registers into plugins.bundle.config keyed by package name', () => {
     const slots = makeSlots(['plugins.bundle.config'])
     const { disposers } = makeClientContext(slots)

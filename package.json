@@ -1,6 +1,6 @@
 {
   "name": "dsh-custom-headers",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "Per-model custom request headers for DeepSeek Harness: define named header profiles on the plugin detail page, pick one per model in the provider model catalog, and send those headers with every call to that model.",
   "icon": "./icon.svg",
   "license": "MIT",
@@ -64,27 +64,27 @@
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": ">=0.3.0-rc.1 <0.3.0"
+    "dsh": "0.4.0-rc.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-api-remotes": ">=0.3.0-rc.1 <0.3.0",
-    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.1 <0.3.0",
-    "@deepseek-ai/dsh-llm-pi-ai": ">=0.3.0-rc.1 <0.3.0",
-    "@deepseek-ai/dsh-settings": ">=0.3.0-rc.1 <0.3.0",
-    "@deepseek-ai/schemastery": "~3.20.0",
+    "@deepseek-ai/cordis": "~4.3.0",
+    "@deepseek-ai/dsh-api-remotes": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm-pi-ai": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-settings": "0.4.0-rc.1",
+    "@deepseek-ai/schemastery": "~3.21.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.1",
-    "@earendil-works/pi-ai": "1.10.0",
-    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.5",
-    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.5",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.5",
-    "@deepseek-ai/dsh-llm-pi-ai": "0.3.0-rc.5",
-    "@deepseek-ai/dsh-settings": "0.3.0-rc.5",
-    "@deepseek-ai/schemastery": "3.20.1",
+    "@deepseek-ai/cordis": "4.3.0",
+    "@earendil-works/pi-ai": "1.11.0",
+    "@deepseek-ai/dsh-api-remotes": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm-pi-ai": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-settings": "0.4.0-rc.1",
+    "@deepseek-ai/schemastery": "3.21.0",
     "@types/node": "^24.9.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
@@ -103,25 +103,9 @@
     "protobufjs": false
   },
   "dshCompatibility": {
-    "0.3.0-rc.1": {
-      "cordis": "4.2.0",
-      "schemastery": "3.20.0"
-    },
-    "0.3.0-rc.2": {
-      "cordis": "4.2.0",
-      "schemastery": "3.20.0"
-    },
-    "0.3.0-rc.3": {
-      "cordis": "4.2.1",
-      "schemastery": "3.20.1"
-    },
-    "0.3.0-rc.4": {
-      "cordis": "4.2.1",
-      "schemastery": "3.20.1"
-    },
-    "0.3.0-rc.5": {
-      "cordis": "4.2.1",
-      "schemastery": "3.20.1"
+    "0.4.0-rc.1": {
+      "cordis": "4.3.0",
+      "schemastery": "3.21.0"
     }
   }
 }

@@ -36,6 +36,7 @@ DSH 的提供方资料（provider profile）本身支持 `headers`，但它作�
 
 | 插件版本 | 最低适配的 DSH 版本 | 最高适配的 DSH 版本 |
 | --- | --- | --- |
+| 0.7.0 | 0.4.0-rc.1 | 0.4.0-rc.1 |
 | 0.6.3 | 0.3.0-rc.1 | 0.3.0-rc.5 |
 | 0.6.2 | 0.3.0-rc.1 | 0.3.0-rc.4 |
 | 0.6.1 | 0.3.0-rc.1 | 0.3.0-rc.2 |
@@ -52,7 +53,9 @@ DSH 的提供方资料（provider profile）本身支持 `headers`，但它作�
 | 0.2.0 | 0.1.5-rc.2 | 0.1.7-rc.1 |
 | 0.1.0 | 0.1.5-rc.2 | 0.1.5-rc.3 |
 
-三种方式都通过 DSH CLI 把插件加入指定的 Profile（这里以 `web` 为例，按需替换）。本包自带 `cordis.patch.yml`，组合器会自动挂载 host 半端，并向 Web 客户端提供 `/plugins/dsh-custom-headers/client.js`——安装后无需额外的组合配置。
+**0.7.0 仅支持 DSH `0.4.0-rc.1`，要求 Node.js `^24.22.3 || >=26.13.1`。使用 DSH `0.3.0-rc.1` 至 `0.3.0-rc.5` 的用户请保留插件 `0.6.3`。**
+
+三种方式都通过 DSH CLI 把插件加入指定的 Profile（这里以 `web` 为例，按需替换）。本包自带 `cordis.patch.yml`，组合器会自动挂载 host 半端，并由宿主的客户端模块表（client-modules）在 `/plugins/` 路由下向 Web 客户端提供 `lib/client.js`（启动清单与 HMR 图引用 `/plugins/??dsh-custom-headers/client.js&rev=...` 组合资源）——安装后无需额外的组合配置。
 
 ### 从 npm 安装
 
@@ -93,7 +96,7 @@ dsh plugin --profile web add /absolute/path/to/dsh-custom-headers
 
 ### 1. 创建请求头配置
 
-打开「插件」页，打开 **dsh-custom-headers** 的详情页，**自定义请求头** 配置卡片位于包说明与行列表之间。卡片**默认折叠**，点击标题与说明区域可展开或收起。
+打开「插件」页，打开 **dsh-custom-headers** 的详情页（默认停留在 **设置 / Settings** 标签页；若当前在「概述」标签，请先切换到「设置」），**自定义请求头** 配置卡片位于设置面板顶部的本包配置区（行列表上方）。卡片**默认折叠**，点击标题与说明区域可展开或收起。
 
 展开卡片后：
 
@@ -103,7 +106,7 @@ dsh plugin --profile web add /absolute/path/to/dsh-custom-headers
 
 ### 2. 为模型选择配置
 
-打开 **设置 → 模型**，展开某个提供方卡片，在 **模型目录** 中展开某个模型的 **模型选项**（Model options）折叠区——「请求头」下拉框与模型选项一起折叠，展开后显示在「上下文窗口」和「最大输出」的下方一行：
+打开 **设置 → 模型**，点击目标提供方卡片上的 **编辑** 展开编辑区，在 **模型**（Models）列表中展开某个模型的 **模型选项**（Model options）折叠区——「请求头」下拉框与模型选项一起折叠，展开后独占整行显示在「上下文窗口」「最大输出 token 数」与输入类型/推理等级控件下方：
 
 - **默认**：不附加自定义请求头（初始状态）。
 - 选择某个配置 ID：之后调用该模型时自动附加该配置的请求头。
@@ -159,7 +162,7 @@ llm-pi-ai:
 
 - 仅对 **pi-ai 适配器**（`llm-pi-ai` 提供方路由，含手工声明的自定义提供方）的调用生效；其他适配器家族（如 `deepseek-official`）不经过该连线路径，选择不会被应用。
 - 请求头应用于模型的**实际 LLM 请求**；「从端点获取模型列表」等配置期发现请求沿用提供方资料自身的头，不附加模型级配置。
-- 下拉框通过 DOM 锚定注入到官方模型页面每行的「模型选项」折叠区内（官方槽位没有模型行级扩展点）。已按 DSH `0.3.0-rc.1` 至 `0.3.0-rc.5` 的页面结构（折叠区名称经宿主词典解析，区内控件可随宿主能力增减）做了防御式适配：官方页面结构若发生变化，插件会停止注入而不影响页面本身。
+- 下拉框通过 DOM 锚定注入到官方模型页面每行的「模型选项」折叠区内（官方槽位没有模型行级扩展点）。已按 DSH `0.4.0-rc.1` 的页面结构（折叠区名称经宿主词典解析，区内控件可随宿主能力增减）做了防御式适配：官方页面结构若发生变化，插件会停止注入而不影响页面本身。
 - 选择器只写入 `llm-pi-ai` 中显式 `models` 行；完全继承 installed catalog、但没有可写显式模型行的条目会保持禁用，当前不通过 `modelOverrides` 猜测写入目标。
 - 同名请求头在一个配置内重复出现时，按大小写不敏感「后者覆盖前者」处理（Fetch `Headers` 语义）。
 
@@ -179,7 +182,10 @@ npm run pack:check # 打包并以精确 cohort 严格消费产物与公开类型
 | 文件 | 覆盖 |
 |---|---|
 | `tests/headers.spec.ts` | 校验、归一化、解析、模型行选择读取等纯逻辑 |
-| `tests/host.spec.ts` | DSH 0.3.0-rc.1 至 rc.5 设置 seam（volatile 配置）、`llm-pi-ai/request-headers` 瀑布事件、每次请求隔离、优先级与卸载清理 |
+| `tests/host.spec.ts` | DSH 0.4.0-rc.1 设置 seam（volatile 配置）、`llm-pi-ai/request-headers` 瀑布事件、每次请求隔离、优先级与卸载清理 |
+| `tests/loader-config.spec.ts` | 真实 Cordis Loader 生命周期：volatile 无重挂载更新、YAML `!!js` 配置校验与卸载清理 |
+| `tests/client-remote.spec.ts` | 真实 Cordis 4.3 fiber：`remote:settings` 注入等待、`ctx.remote.settings` 解析、远程事件订阅与卸载清理 |
+| `tests/cohort.spec.ts` | 精确 `0.4.0-rc.1` peer/`engines.dsh` 范围（`includePrerelease` 下不放行其它版本）与锁文件 cohort 纯净性 |
 | `tests/pi-ai-wire.spec.ts` | 真实 pi-ai openai-completions 连线：瀑布事件写入的请求头到达请求、冲突优先级、认证保持 |
 | `tests/ops.spec.ts` | 客户端设置读写（选择冲突重试、整表草稿 CAS、拒绝透传、空行清理） |
 | `tests/injector.spec.ts` | 模型行发现、幂等/自愈注入、异步代次、草稿身份、语言锚点 |

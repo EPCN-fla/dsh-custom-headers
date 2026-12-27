@@ -5,7 +5,7 @@
  *   1. Own the `custom-headers` configuration: named profiles of header
  *      name/value rows, validated on every write (ids unique
  *      case-insensitively, names representable as Fetch headers). On DSH
- *      0.3.0-rc.1 through rc.5 this is the plugin entry's volatile `profiles` Config
+ *      0.4.0-rc.1 this is the plugin entry's volatile `profiles` Config
  *      field, persisted in the profile's cordis patch and edited live.
  *   2. Fill missing request headers through pi-ai's synchronous waterfall.
  *      Provider headers take precedence; Harness stamps attribution last.
@@ -113,10 +113,15 @@ export function apply(ctx: Context, config: Config = {}): void {
   ctx.on('internal/config', (changedFiber, next) => {
     const candidate = next()
     if (changedFiber === fiber) {
-      assertValidProfiles(profilesFromUnknown(isRecord(candidate) ? candidate['profiles'] : undefined))
+      // `next()` runs Loader interpolation and Schemastery validation. A
+      // validated volatile field arrives as a live cell rather than an array;
+      // read `.get()` so YAML `!!js` profiles are judged by their resolved value.
+      const field = isRecord(candidate) ? candidate['profiles'] : undefined
+      const profiles = volatileRead(field)
+      assertValidProfiles(profilesFromUnknown(profiles))
     }
     return candidate
-  })
+  }, { prepend: true })
 
   ctx.on('llm-pi-ai/request-headers', ({ provider, model }, headers, next) => {
     // Read resolved settings, not just the raw user patch: inherited picks matter too.

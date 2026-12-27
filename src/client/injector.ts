@@ -6,10 +6,10 @@
  * The official Models-page slot contract's sanctioned seats are coarser than
  * a model row, so this plugin mounts its picker as a DOM contribution inside
  * each model row's own disclosure — "Model options" (模型选项) on DSH
- * 0.3.0-rc.1 through rc.5 — folded away together with the official fields while the row
- * is collapsed, and rendered on the
- * row below "上下文窗口" / "最大输出" (grid-column 1/-1) with its own
- * "请求头" label when expanded. Rows are found through the official per-row
+ * 0.4.0-rc.1 — folded away together with the official fields while the row
+ * is collapsed, and rendered on a
+ * full-width row (grid-column 1/-1) below the capacity, input-type and
+ * reasoning controls with its own "请求头" label when expanded. Rows are found through the official per-row
  * disclosure button, matched by aria-label prefix in the host's ACTIVE
  * language (the labels are resolved through the host's own `settings.models`
  * dictionary per scan, so a language switch or a late language pack relabels

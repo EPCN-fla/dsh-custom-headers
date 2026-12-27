@@ -1,5 +1,5 @@
 /**
- * Browser half of dsh-custom-headers on DSH 0.3.0-rc.1 through rc.5.
+ * Browser half of dsh-custom-headers on DSH 0.4.0-rc.1.
  *
  * Contributions, all of which dispose with the plugin fiber:
  *   1. The "自定义请求头" / "Custom headers" configuration card in the
@@ -30,7 +30,7 @@ import { STYLES } from './styles.js'
 export const name = PLUGIN_ID
 
 /** Cordis fiber dependencies of the browser half. */
-export const inject = ['slots', 'locale', 'remote', 'remote.settings']
+export const inject = ['slots', 'locale', 'remote', 'remote:settings']
 
 /** Dictionary namespace owning the Models page's copy (ui-settings-models). */
 const HOST_MODELS_NS = 'settings.models'
@@ -181,7 +181,7 @@ export function apply(ctx: ClientContext): void {
           const wrapper = document.createElement('div')
           // The grid-column span: this wrapper — not the React picker inside
           // it — is the item the official disclosure grid places, and the
-          // span puts the picker on the row below 上下文窗口 / 最大输出.
+          // span puts the picker on a full row after all disclosure fields.
           wrapper.className = 'ch-field'
           // Mark the container synchronously — before React renders — so the
           // idempotency guard (hasPicker) holds from the very first scan;

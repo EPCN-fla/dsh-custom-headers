@@ -36,6 +36,7 @@ The correspondence matrix between plugin versions and DSH versions is as follows
 
 | Plugin version | Minimum compatible DSH version | Highest compatible DSH version |
 | --- | --- | --- |
+| 0.7.0 | 0.4.0-rc.1 | 0.4.0-rc.1 |
 | 0.6.3 | 0.3.0-rc.1 | 0.3.0-rc.5 |
 | 0.6.2 | 0.3.0-rc.1 | 0.3.0-rc.4 |
 | 0.6.1 | 0.3.0-rc.1 | 0.3.0-rc.2 |
@@ -52,7 +53,9 @@ The correspondence matrix between plugin versions and DSH versions is as follows
 | 0.2.0 | 0.1.5-rc.2 | 0.1.7-rc.1 |
 | 0.1.0 | 0.1.5-rc.2 | 0.1.5-rc.3 |
 
-All three options use the DSH CLI to add the plugin to a given profile (`web` in the examples; substitute as needed). The bundled `cordis.patch.yml` is picked up by the composer, which mounts the host half and serves `lib/client.js` to the Web client as `/plugins/dsh-custom-headers/client.js` — no extra configuration wiring needed after install.
+**0.7.0 only supports DSH `0.4.0-rc.1` and requires Node.js `^24.22.3 || >=26.13.1`. Keep plugin `0.6.3` if you use DSH `0.3.0-rc.1` through `0.3.0-rc.5`.**
+
+All three options use the DSH CLI to add the plugin to a given profile (`web` in the examples; substitute as needed). The bundled `cordis.patch.yml` is picked up by the composer, which mounts the host half and lets the Host's client-modules table serve `lib/client.js` to the Web client under `/plugins/` (the boot manifest and HMR graph reference the combo resource `/plugins/??dsh-custom-headers/client.js&rev=...`) — no extra configuration wiring needed after install.
 
 ### From npm
 
@@ -93,7 +96,7 @@ Restart DSH Web after installing. Confirm the load: `dsh --profile web --dump-co
 
 ### 1. Create a header profile
 
-Open the **Plugins** page and the **dsh-custom-headers** detail page — the **Custom headers** card sits between the package description and its rows. The card is **collapsed by default**; click its title and description to expand or collapse it.
+Open the **Plugins** page and the **dsh-custom-headers** detail page (it opens on the **Settings** tab by default; if you are on **Overview**, switch to **Settings** first). The **Custom headers** card sits in the package configuration section at the top of that panel, above the row list. The card is **collapsed by default**; click its title and description to expand or collapse it.
 
 Expand the card, then:
 
@@ -103,7 +106,7 @@ Expand the card, then:
 
 ### 2. Pick a profile for a model
 
-Open **Settings → Models**, expand a provider card, and expand a model's **Model options** disclosure in the model catalog — the **Request headers** dropdown folds together with the model options and appears on the row below **Context window** and **Max output tokens**:
+Open **Settings → Models**, click **Edit** on the target provider card to open its editor, and expand a model's **Model options** disclosure in the **Models** list — the **Request headers** dropdown folds together with the model options and appears on a full-width row below **Context window**, **Max output tokens**, and the input-type / reasoning controls:
 
 - **Default**: no custom headers (the initial state).
 - A profile ID: subsequent calls to that model carry the profile's headers.
@@ -159,7 +162,7 @@ A deployment may also seed composition-base profiles through the plugin's cordis
 
 - Only calls served by the **pi-ai adapter** (`llm-pi-ai` provider routes, including hand-declared custom providers) are affected; other adapter families (e.g. `deepseek-official`) do not pass through this dispatch path and picks are not applied to them.
 - Headers apply to the model's **actual LLM requests**. Configuration-time discovery ("fetch model list from the endpoint") keeps using the provider profile's own headers and does not attach per-model picks.
-- The dropdown is injected into the official Models page's per-row **Model options** disclosure through DOM anchors because the official slot contract offers no per-model-row extension point. The injector is defensive against the DSH `0.3.0-rc.1` through `0.3.0-rc.5` page structures (the disclosure label is resolved through the host's dictionary, and controls inside the disclosure may vary with host capabilities): if the official structure changes, the plugin simply stops injecting and leaves the page untouched.
+- The dropdown is injected into the official Models page's per-row **Model options** disclosure through DOM anchors because the official slot contract offers no per-model-row extension point. The injector is defensive against the DSH `0.4.0-rc.1` page structure (the disclosure label is resolved through the host's dictionary, and controls inside the disclosure may vary with host capabilities): if the official structure changes, the plugin simply stops injecting and leaves the page untouched.
 - The picker writes only explicit `models` rows in `llm-pi-ai`. Rows inherited entirely from an installed catalog without a writable explicit model entry remain disabled; the plugin does not guess a `modelOverrides` write target.
 - Repeated header names within one profile resolve last-wins, case-insensitively (Fetch `Headers` semantics).
 
@@ -179,7 +182,10 @@ All tests live in `tests/`:
 | File | Coverage |
 |---|---|
 | `tests/headers.spec.ts` | Validation, normalization, resolution, and model-row pick reading (pure logic) |
-| `tests/host.spec.ts` | DSH 0.3.0-rc.1 through rc.5 settings seam (volatile config), `llm-pi-ai/request-headers` waterfall, request isolation, precedence and teardown |
+| `tests/host.spec.ts` | DSH 0.4.0-rc.1 settings seam (volatile config), `llm-pi-ai/request-headers` waterfall, request isolation, precedence and teardown |
+| `tests/loader-config.spec.ts` | Real Cordis Loader lifecycle: volatile updates without remounting, YAML `!!js` config validation and teardown |
+| `tests/client-remote.spec.ts` | Real Cordis 4.3 fiber: `remote:settings` inject wait, `ctx.remote.settings` resolution, remote-event subscription and teardown |
+| `tests/cohort.spec.ts` | Exact `0.4.0-rc.1` peer/`engines.dsh` ranges (no other version admitted under `includePrerelease`) and lockfile cohort purity |
 | `tests/pi-ai-wire.spec.ts` | Real pi-ai openai-completions wire: waterfall headers reach the request, collision precedence, auth intact |
 | `tests/ops.spec.ts` | Client settings seams (pick conflict retry, whole-draft CAS, refusal pass-through, blank-row cleanup) |
 | `tests/injector.spec.ts` | Model-row discovery, idempotent/self-healing injection, async generations, draft identity, language anchors |

@@ -25,7 +25,7 @@ const t = (key: string): string => key
  * own title is hidden (`hideTitle: true`). Rows are rendered EXPANDED by
  * default (the official page mounts `.modelAdvanced` only while expanded);
  * pass `{id, collapsed}` to render a folded row with no disclosure container.
- * Options can add the reasoning-level controls DSH 0.3.0-rc.1 through rc.5
+ * Options can add the reasoning-level controls DSH 0.4.0-rc.1
  * render in the same disclosure, `inlineHeader` to model a legacy card whose
  * title tags sit inside `div.editor`, and `omitRouteTag` for a route whose
  * provider id equals its display name.
@@ -176,7 +176,7 @@ describe('reconcile', () => {
     expect(second?.props.value).toBeUndefined()
   })
 
-  it('mounts alongside the DSH 0.3.0-rc.1 through rc.5 reasoning controls with the exact model identity', async () => {
+  it('mounts alongside the DSH 0.4.0-rc.1 reasoning controls with the exact model identity', async () => {
     document.body.innerHTML = editCardHtml('acme', 'Acme', ['m1'], {
       disclosureLabel: 'Model options',
       reasoning: true,
