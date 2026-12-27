@@ -55,7 +55,7 @@ The correspondence matrix between plugin versions and DSH versions is as follows
 
 **0.7.0 only supports DSH `0.4.0-rc.1` and requires Node.js `^24.22.3 || >=26.13.1`. Keep plugin `0.6.3` if you use DSH `0.3.0-rc.1` through `0.3.0-rc.5`.**
 
-All three options use the DSH CLI to add the plugin to a given profile (`web` in the examples; substitute as needed). The bundled `cordis.patch.yml` is picked up by the composer, which mounts the host half and serves `lib/client.js` to the Web client as `/plugins/dsh-custom-headers/client.js` — no extra configuration wiring needed after install.
+All three options use the DSH CLI to add the plugin to a given profile (`web` in the examples; substitute as needed). The bundled `cordis.patch.yml` is picked up by the composer, which mounts the host half and lets the Host's client-modules table serve `lib/client.js` to the Web client under `/plugins/` (the boot manifest and HMR graph reference the combo resource `/plugins/??dsh-custom-headers/client.js&rev=...`) — no extra configuration wiring needed after install.
 
 ### From npm
 
@@ -96,7 +96,7 @@ Restart DSH Web after installing. Confirm the load: `dsh --profile web --dump-co
 
 ### 1. Create a header profile
 
-Open the **Plugins** page and the **dsh-custom-headers** detail page — the **Custom headers** card sits between the package description and its rows. The card is **collapsed by default**; click its title and description to expand or collapse it.
+Open the **Plugins** page and the **dsh-custom-headers** detail page (it opens on the **Settings** tab by default; if you are on **Overview**, switch to **Settings** first). The **Custom headers** card sits in the package configuration section at the top of that panel, above the row list. The card is **collapsed by default**; click its title and description to expand or collapse it.
 
 Expand the card, then:
 
@@ -106,7 +106,7 @@ Expand the card, then:
 
 ### 2. Pick a profile for a model
 
-Open **Settings → Models**, expand a provider card, and expand a model's **Model options** disclosure in the model catalog — the **Request headers** dropdown folds together with the model options and appears on the row below **Context window** and **Max output tokens**:
+Open **Settings → Models**, click **Edit** on the target provider card to open its editor, and expand a model's **Model options** disclosure in the **Models** list — the **Request headers** dropdown folds together with the model options and appears on a full-width row below **Context window**, **Max output tokens**, and the input-type / reasoning controls:
 
 - **Default**: no custom headers (the initial state).
 - A profile ID: subsequent calls to that model carry the profile's headers.
@@ -183,6 +183,9 @@ All tests live in `tests/`:
 |---|---|
 | `tests/headers.spec.ts` | Validation, normalization, resolution, and model-row pick reading (pure logic) |
 | `tests/host.spec.ts` | DSH 0.4.0-rc.1 settings seam (volatile config), `llm-pi-ai/request-headers` waterfall, request isolation, precedence and teardown |
+| `tests/loader-config.spec.ts` | Real Cordis Loader lifecycle: volatile updates without remounting, YAML `!!js` config validation and teardown |
+| `tests/client-remote.spec.ts` | Real Cordis 4.3 fiber: `remote:settings` inject wait, `ctx.remote.settings` resolution, remote-event subscription and teardown |
+| `tests/cohort.spec.ts` | Exact `0.4.0-rc.1` peer/`engines.dsh` ranges (no other version admitted under `includePrerelease`) and lockfile cohort purity |
 | `tests/pi-ai-wire.spec.ts` | Real pi-ai openai-completions wire: waterfall headers reach the request, collision precedence, auth intact |
 | `tests/ops.spec.ts` | Client settings seams (pick conflict retry, whole-draft CAS, refusal pass-through, blank-row cleanup) |
 | `tests/injector.spec.ts` | Model-row discovery, idempotent/self-healing injection, async generations, draft identity, language anchors |

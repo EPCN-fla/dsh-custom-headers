@@ -181,7 +181,7 @@ export function apply(ctx: ClientContext): void {
           const wrapper = document.createElement('div')
           // The grid-column span: this wrapper — not the React picker inside
           // it — is the item the official disclosure grid places, and the
-          // span puts the picker on the row below 上下文窗口 / 最大输出.
+          // span puts the picker on a full row after all disclosure fields.
           wrapper.className = 'ch-field'
           // Mark the container synchronously — before React renders — so the
           // idempotency guard (hasPicker) holds from the very first scan;
