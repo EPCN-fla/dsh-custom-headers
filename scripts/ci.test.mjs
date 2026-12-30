@@ -27,12 +27,7 @@ const run = (root, name, args, env = {}) => spawnSync(process.execPath, [script(
 test('compatibility matrix selects only DSH, Cordis and Schemastery development dependencies', () => fixture(root => {
   const matrix = run(root, 'ci-compatibility.mjs', ['matrix'])
   assert.equal(matrix.status, 0, matrix.stderr)
-  assert.deepEqual(Object.keys(manifest.dshCompatibility), ['0.4.0-rc.1'])
-  assert.deepEqual(manifest.engines, { node: '^24.22.3 || >=26.13.1', dsh: '0.4.0-rc.1' })
-  assert.deepEqual(JSON.parse(matrix.stdout), { 'dsh-version': ['0.4.0-rc.1'] })
-  for (const name of ['@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-llm', '@deepseek-ai/dsh-llm-pi-ai', '@deepseek-ai/dsh-settings']) {
-    assert.equal(manifest.peerDependencies[name], '0.4.0-rc.1')
-  }
+  assert.deepEqual(JSON.parse(matrix.stdout), { 'dsh-version': ['0.4.0-rc.1', '0.4.0-rc.2'] })
   const defaultVersion = Object.keys(manifest.dshCompatibility).at(-1)
   const cleanDefault = structuredClone(manifest)
   delete cleanDefault.overrides
@@ -61,7 +56,9 @@ test('compatibility matrix selects only DSH, Cordis and Schemastery development 
           : name === '@deepseek-ai/schemastery' ? manifest.dshCompatibility[version].schemastery : value
       assert.equal(selected.devDependencies[name], expected)
     }
+    assert.deepEqual(selected.engines, manifest.engines)
     assert.deepEqual(selected.peerDependencies, manifest.peerDependencies)
+    assert.deepEqual(selected.dshCompatibility, manifest.dshCompatibility)
     assert.equal(selected.overrides['@deepseek-ai/dsh-authorization'], version)
     assert.equal(Object.hasOwn(selected.overrides, '@deepseek-ai/dsh-invariants'), false)
     assert.equal(selected.overrides['@deepseek-ai/cordis'], manifest.dshCompatibility[version].cordis)
